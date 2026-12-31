@@ -28,7 +28,7 @@ FE OSINT hanya memakai **data publik**: RDAP, DNS, sertifikat publik, API publik
 
 ## Update otomatis
 
-Proyek ini **diperbarui otomatis berkala oleh Muse**: memeriksa API/tautan yang rusak, menambah alat OSINT publik baru yang aman, dan memperbaiki bug. Setiap update menaikkan nomor versi (`version.json`), dicatat di [CHANGELOG.md](CHANGELOG.md), dan halaman yang sedang terbuka akan menampilkan pemberitahuan **"Update tersedia"** dengan tombol Muat Ulang. Versi saat ini: **v1.0.0** (31 Desember 2026).
+Proyek ini **diperbarui otomatis berkala oleh Muse**: memeriksa API/tautan yang rusak, menambah alat OSINT publik baru yang aman, dan memperbaiki bug. Setiap update menaikkan nomor versi (`version.json`), dicatat di [CHANGELOG.md](CHANGELOG.md), dan halaman yang sedang terbuka akan menampilkan pemberitahuan **"Update tersedia"** dengan tombol Muat Ulang. Versi saat ini: **v1.0.1** (31 Desember 2026).
 
 ## Teknologi
 

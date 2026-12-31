@@ -2,6 +2,10 @@
 
 Semua perubahan penting proyek ini dicatat di sini. Proyek diperbarui otomatis berkala oleh Muse: memeriksa API/tautan yang rusak, menambah alat OSINT publik baru yang aman, dan memperbaiki bug. Setiap update menaikkan nomor versi di `version.json` dan halaman akan menampilkan pemberitahuan "Update tersedia".
 
+## v1.0.1 — 31 Desember 2026
+
+- Tema visual baru: konsol desktop hacker berwarna biru dominan (navy + cyan terang, aksen hijau secukupnya), latar baris kode pemrograman yang terus bergulir seperti wallpaper loop (canvas orisinal, ringan, bisa dimatikan lewat tombol Efek, menghormati `prefers-reduced-motion`), scanline halus, panel konsol bertumpuk, teks monospace, glow biru. Adegan multi-monitor/hoodie tetap di hero.
+
 ## v1.0.0 — 31 Desember 2026
 
 Rilis pertama, menggantikan halaman lama repo ini.
