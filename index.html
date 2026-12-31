@@ -1,80 +1,949 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>verifikasi anda bukan robot</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #0f172a, #1e293b);
-            color: #f8fafc;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
-        .card {
-            background: rgba(30, 41, 59, 0.9);
-            padding: 35px;
-            border-radius: 16px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
-            text-align: center;
-            max-width: 420px;
-            width: 100%;
-            border: 1px solid rgba(56, 189, 248, 0.2);
-        }
-        h2 { margin-bottom: 10px; color: #38bdf8; font-size: 24px; }
-        p { color: #94a3b8; font-size: 14px; line-height: 1.5; margin-bottom: 25px; }
-        .btn {
-            background: linear-gradient(135deg, #0284c7, #0369a1);
-            color: white;
-            border: none;
-            padding: 14px 28px;
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
-            width: 100%;
-        }
-        .btn:hover {
-            background: linear-gradient(135deg, #0369a1, #075985);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.6);
-        }
-        .loader {
-            border: 4px solid #334155;
-            border-top: 4px solid #38bdf8;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 20px auto;
-            display: none;
-        }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        #status { font-size: 13px; color: #38bdf8; margin-top: 15px; font-weight: 500; }
-        video { display: none; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FE OSINT — Investigasi Data Publik</title>
+<meta name="description" content="FE OSINT: alat investigasi data publik — domain, IP, username, email, dork, URL, dan foto. Oleh Figuring Existence.">
+<style>
+:root{
+  --bg:#04070a; --bg2:#071018; --panel:rgba(10,22,30,.88); --panel2:rgba(13,30,40,.92);
+  --line:rgba(0,255,170,.22); --line2:rgba(0,229,255,.28);
+  --text:#dff7ec; --muted:#8fb8a8; --green:#00ff9d; --cyan:#00e5ff; --amber:#ffc857; --red:#ff5d73;
+  --btn:#06281c; --shadow:0 0 24px rgba(0,255,170,.12),0 18px 50px rgba(0,0,0,.55);
+  --radius:16px;
+}
+body.light{
+  --bg:#eef4f1; --bg2:#e2ede8; --panel:rgba(255,255,255,.94); --panel2:#ffffff;
+  --line:rgba(0,120,80,.25); --line2:rgba(0,110,160,.3);
+  --text:#0b241b; --muted:#44655a; --green:#007a4d; --cyan:#0077a8; --btn:#e4f5ec;
+  --shadow:0 10px 34px rgba(10,60,45,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(1100px 600px at 80% -10%,rgba(0,229,255,.14),transparent 60%),radial-gradient(900px 560px at 8% 0%,rgba(0,255,157,.12),transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2));color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;min-height:100vh;overflow-x:hidden;line-height:1.55}
+#matrix{position:fixed;inset:0;z-index:0;opacity:.16;pointer-events:none}
+body.light #matrix{opacity:.06}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 16px 60px}
+a{color:var(--cyan)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
+.hbar{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.06em;font-size:1.05rem}
+.logo .mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#003b2a,#004d63);border:1px solid var(--line2);color:var(--green);font-family:ui-monospace,Consolas,monospace;box-shadow:0 0 16px rgba(0,255,157,.35)}
+.logo small{display:block;font-weight:500;letter-spacing:.14em;font-size:.62rem;color:var(--muted);text-transform:uppercase}
+.hspace{flex:1}
+.hbtn{min-height:42px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:.88rem}
+.hbtn:hover{border-color:var(--green)}
+
+/* hero */
+.hero{padding:34px 0 8px;display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:center}
+.eyebrow{font-family:ui-monospace,Consolas,monospace;color:var(--green);font-size:.8rem;letter-spacing:.18em;text-transform:uppercase}
+h1{font-size:clamp(2rem,5.4vw,3.4rem);line-height:1.05;margin:8px 0 10px}
+h1 .glow{color:var(--green);text-shadow:0 0 22px rgba(0,255,157,.55)}
+.lead{color:var(--muted);max-width:56ch}
+.term{margin-top:16px;background:#02090c;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:ui-monospace,Consolas,monospace;font-size:.86rem;color:#7dffc4;min-height:46px;overflow-wrap:anywhere}
+body.light .term{background:#0a1a14}
+.term .prompt{color:var(--cyan)}
+.caret{display:inline-block;width:8px;height:1em;background:var(--green);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.scene{width:100%;height:auto;filter:drop-shadow(0 18px 44px rgba(0,0,0,.5))}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.badge{font-size:.75rem;padding:5px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--panel)}
+.badge b{color:var(--green);font-weight:700}
+
+/* search */
+.searchbox{margin-top:26px;background:var(--panel);border:1px solid var(--line2);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;position:relative;overflow:hidden}
+.searchbox::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(0,255,157,.07),transparent);transform:translateX(-100%);pointer-events:none}
+.searchbox.scanning::before{animation:scan 1.1s linear infinite}
+@keyframes scan{to{transform:translateX(100%)}}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.tab{flex:0 0 auto;min-height:44px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-weight:600;font-size:.9rem}
+.tab.active{background:linear-gradient(135deg,#003b2a,#004d63);color:#c9ffe9;border-color:var(--green);box-shadow:0 0 14px rgba(0,255,157,.3)}
+body.light .tab.active{color:#fff}
+.srow{display:flex;gap:10px}
+.sfield{flex:1;display:flex;align-items:center;gap:10px;background:#02090c;border:1px solid var(--line);border-radius:12px;padding:0 14px;min-width:0}
+body.light .sfield{background:#fff}
+.sfield .prompt{font-family:ui-monospace,Consolas,monospace;color:var(--green);font-weight:700}
+#q{flex:1;min-width:0;background:transparent;border:0;color:var(--text);font-size:1rem;padding:15px 0;font-family:ui-monospace,Consolas,monospace}
+body.light #q{color:#0b241b}
+#q::placeholder{color:var(--muted)}
+#go{min-height:52px;padding:0 24px;border-radius:12px;border:1px solid var(--green);background:linear-gradient(135deg,#00c853,#0091a8);color:#02150d;font-weight:800;letter-spacing:.04em}
+#go:hover{filter:brightness(1.12)}
+#go:disabled{opacity:.55;cursor:wait}
+.hint{margin-top:10px;color:var(--muted);font-size:.85rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{min-height:38px;padding:6px 12px;border-radius:999px;border:1px dashed var(--line2);background:transparent;color:var(--cyan);font-family:ui-monospace,Consolas,monospace;font-size:.82rem}
+
+/* tool panels */
+.panel{display:none;margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.panel.show{display:block}
+.panel h2{font-size:1.05rem;margin-bottom:6px}
+.panel p{color:var(--muted);font-size:.92rem}
+.drop{margin-top:12px;border:2px dashed var(--line2);border-radius:14px;padding:26px 16px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.over{border-color:var(--green);background:rgba(0,255,157,.06)}
+.drop b{color:var(--text)}
+.urlrow{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.urlrow input{flex:1 1 240px;min-width:0;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#02090c;color:var(--text)}
+.urlrow select{flex:1 1 140px;min-width:0;min-height:46px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#02090c;color:var(--text)}
+body.light .urlrow select{background:#fff;color:#0b241b}
+body.light .urlrow input{background:#fff;color:#0b241b}
+.abtn{min-height:46px;padding:10px 16px;border-radius:10px;border:1px solid var(--line2);background:var(--btn);color:var(--text);font-weight:600}
+.abtn:hover{border-color:var(--green)}
+.abtn.danger{border-color:rgba(255,93,115,.5);color:var(--red)}
+
+/* results */
+.toolbar{display:none;gap:8px;flex-wrap:wrap;margin:22px 0 4px;align-items:center}
+.toolbar.show{display:flex}
+.toolbar .t{font-weight:800;margin-right:auto;overflow-wrap:anywhere}
+#results{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;min-width:0}
+.card.wide{grid-column:1/-1}
+.chead{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(0,255,157,.06),transparent)}
+.dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.dot.r{background:#ff5d73}.dot.y{background:#ffc857}.dot.g{background:#00ff9d}
+.chead h3{font-size:.95rem;margin-right:auto;overflow-wrap:anywhere}
+.copybtn{min-height:38px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--cyan);font-size:.82rem;font-weight:600}
+.cbody{padding:14px;font-size:.93rem;overflow-x:auto}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px}
+.kv dt{color:var(--muted)}
+.kv dd{overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:.88rem}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;overflow-wrap:anywhere;white-space:pre-wrap}
+.err{color:var(--red)}
+.ok{color:var(--green);font-weight:700}
+.warn{color:var(--amber)}
+.muted{color:var(--muted)}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:rot .7s linear infinite;vertical-align:-4px;margin-right:8px}
+@keyframes rot{to{transform:rotate(360deg)}}
+.gridlinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.plat{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel2);min-width:0}
+.plat b{display:block;overflow-wrap:anywhere}
+.plat .u{color:var(--muted);font-size:.76rem;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace}
+.plat .row{display:flex;gap:6px;margin-top:8px}
+.plat a,.plat button{flex:1;text-align:center;min-height:38px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--cyan);text-decoration:none;font-size:.82rem;font-weight:600;padding:6px 4px}
+.list{list-style:none;display:grid;gap:6px}
+.list li{overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:.86rem;border-bottom:1px dashed var(--line);padding-bottom:5px}
+.avatar{width:84px;height:84px;border-radius:50%;border:2px solid var(--green);box-shadow:0 0 18px rgba(0,255,157,.4)}
+.flex{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#photoPreview{max-width:100%;max-height:340px;border-radius:12px;border:1px solid var(--line2)}
+.hist{display:grid;gap:8px;margin-top:10px}
+.hitem{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;flex-wrap:wrap}
+.hitem .m{color:var(--green);font-family:ui-monospace,Consolas,monospace;font-size:.8rem;text-transform:uppercase}
+.hitem .v{overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:.88rem;margin-right:auto}
+.hitem time{color:var(--muted);font-size:.78rem}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.9rem;display:grid;gap:8px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:#03251a;color:#c9ffe9;border:1px solid var(--green);padding:12px 20px;border-radius:12px;z-index:50;transition:transform .3s;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+#toast.show{transform:translate(-50%,0)}
+
+/* responsive */
+@media(max-width:1024px){.hero{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){
+  .hero{grid-template-columns:1fr;padding-top:22px}
+  .scene{max-width:520px;margin:0 auto;display:block}
+  #results{grid-template-columns:1fr}
+  .kv{grid-template-columns:118px 1fr}
+}
+@media(max-width:480px){
+  .wrap{padding:0 12px 48px}
+  .srow{flex-direction:column}
+  #go{width:100%}
+  .kv{grid-template-columns:1fr;gap:2px 0}
+  .kv dt{margin-top:8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+  .gridlinks{grid-template-columns:1fr 1fr}
+  .logo small{display:none}
+  .hbtn{padding:8px 10px;font-size:.82rem}
+}
+@media(max-width:340px){.gridlinks{grid-template-columns:1fr}h1{font-size:1.8rem}}
+@media(max-height:480px) and (orientation:landscape){.hero{padding-top:14px}.scene{max-width:420px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{
+  #matrix,header,.hero,.searchbox,.panel,.toolbar .abtn,.copybtn,#toast,footer .noprint{display:none!important}
+  body{background:#fff;color:#000}
+  .wrap{max-width:none}
+  #results{grid-template-columns:1fr}
+  .card{box-shadow:none;border:1px solid #999;background:#fff;break-inside:avoid}
+  .chead{background:#eee}.dot{display:none}
+  .muted,.kv dt{color:#444} a{color:#000}
+}
+</style>
 </head>
 <body>
-
-    <div class="card" id="mainCard">
-        <h2>Verifikasi Bahwa Anda Bukan Robot 🤖</h2>
-        <p>Sistem mendeteksi Anda adalah manusia biasa yang sudah lelah bekerja. Silakan klik tombol untuk membuktikan Anda masih bernapas.</p>
-        <button class="btn" id="verifyBtn" onclick="startProcess()">Saya Masih Hidup (Kurang Lebih)</button>
-        <div class="loader" id="loader"></div>
-        <p id="status"></p>
+<canvas id="matrix" aria-hidden="true"></canvas>
+<header>
+  <div class="hbar">
+    <div class="logo"><span class="mark">&gt;_</span><span>FE OSINT<small>Figuring Existence</small></span></div>
+    <div class="hspace"></div>
+    <button class="hbtn" id="fxBtn" type="button">Efek: Nyala</button>
+    <button class="hbtn" id="themeBtn" type="button">Mode Terang</button>
+  </div>
+</header>
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">// Open Source Intelligence</p>
+      <h1>FE <span class="glow">OSINT</span></h1>
+      <p class="lead">Satu kotak pencarian untuk investigasi data publik: domain, IP, username, email, URL, dork, dan foto. Ketik targetnya — sistem mendeteksi jenisnya dan menjalankan alat yang tepat, langsung dari browsermu.</p>
+      <div class="term"><span class="prompt">fe@osint:~$</span> <span id="typed"></span><span class="caret"></span></div>
+      <div class="badges">
+        <span class="badge"><b>100%</b> data publik</span>
+        <span class="badge"><b>Tanpa</b> backend &amp; API key</span>
+        <span class="badge">Gratis · <b>open source</b></span>
+      </div>
     </div>
+    <svg class="scene" viewBox="0 0 560 380" role="img" aria-label="Ilustrasi orisinal: siluet ber-hoodie di depan banyak monitor menyala hijau dan cyan">
+      <defs>
+        <linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#032b1e"/><stop offset="1" stop-color="#04384a"/></linearGradient>
+        <linearGradient id="scr2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#04263b"/><stop offset="1" stop-color="#063d2a"/></linearGradient>
+        <radialGradient id="glow" cx=".5" cy=".45" r=".65"><stop offset="0" stop-color="#00ff9d" stop-opacity=".28"/><stop offset="1" stop-color="#00ff9d" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect x="0" y="0" width="560" height="380" rx="22" fill="#050d12"/>
+      <ellipse cx="280" cy="175" rx="265" ry="170" fill="url(#glow)"/>
+      <g stroke="#00e5ff" stroke-opacity=".16"><path d="M0 330H560M0 350H560M60 380L150 300M180 380L230 300M320 380L330 300M470 380L410 300"/></g>
+      <!-- monitors -->
+      <g>
+        <rect x="36" y="66" width="150" height="102" rx="8" fill="url(#scr)" stroke="#00ff9d" stroke-opacity=".65"/>
+        <g fill="#00ff9d" opacity=".85"><rect x="50" y="82" width="86" height="6" rx="3"/><rect x="50" y="96" width="118" height="6" rx="3" opacity=".6"/><rect x="50" y="110" width="64" height="6" rx="3"/><rect x="50" y="124" width="104" height="6" rx="3" opacity=".6"/><rect x="50" y="138" width="78" height="6" rx="3"/></g>
+        <rect x="374" y="66" width="150" height="102" rx="8" fill="url(#scr2)" stroke="#00e5ff" stroke-opacity=".65"/>
+        <circle cx="449" cy="112" r="30" fill="none" stroke="#00e5ff" stroke-width="2" opacity=".8"/>
+        <ellipse cx="449" cy="112" rx="14" ry="30" fill="none" stroke="#00e5ff" opacity=".6"/>
+        <path d="M419 112h60M426 92h46M426 132h46" stroke="#00e5ff" opacity=".6"/>
+        <rect x="176" y="40" width="208" height="140" rx="10" fill="url(#scr)" stroke="#00ff9d"/>
+        <g font-family="monospace" font-size="13" fill="#7dffc4">
+          <text x="192" y="68">$ fe-osint scan</text>
+          <text x="192" y="90" fill="#00e5ff">target : example.com</text>
+          <text x="192" y="112">rdap   : OK</text>
+          <text x="192" y="134">dns    : 14 record</text>
+          <text x="192" y="156" fill="#ffc857">sub    : 27 ditemukan</text>
+        </g>
+        <rect x="104" y="182" width="110" height="70" rx="7" fill="url(#scr2)" stroke="#00e5ff" stroke-opacity=".55"/>
+        <polyline points="114,238 136,216 154,226 176,198 204,208" fill="none" stroke="#00e5ff" stroke-width="2.5"/>
+        <rect x="346" y="182" width="110" height="70" rx="7" fill="url(#scr)" stroke="#00ff9d" stroke-opacity=".55"/>
+        <g fill="#00ff9d"><rect x="360" y="224" width="14" height="18"/><rect x="382" y="210" width="14" height="32" opacity=".75"/><rect x="404" y="196" width="14" height="46" opacity=".9"/><rect x="426" y="216" width="14" height="26" opacity=".6"/></g>
+      </g>
+      <!-- desk -->
+      <rect x="70" y="292" width="420" height="10" rx="5" fill="#0a2230" stroke="#00e5ff" stroke-opacity=".35"/>
+      <rect x="228" y="268" width="104" height="16" rx="5" fill="#071a24" stroke="#00ff9d" stroke-opacity=".5"/>
+      <g fill="#00ff9d" opacity=".7"><circle cx="244" cy="276" r="2.4"/><circle cx="260" cy="276" r="2.4"/><circle cx="276" cy="276" r="2.4"/><circle cx="292" cy="276" r="2.4"/><circle cx="308" cy="276" r="2.4"/></g>
+      <!-- hoodie silhouette -->
+      <g>
+        <path d="M280 168c-34 0-52 24-54 52l-4 62h116l-4-62c-2-28-20-52-54-52z" fill="#020608" stroke="#00ff9d" stroke-opacity=".55" stroke-width="2"/>
+        <path d="M280 178c-24 0-38 17-40 40 12 8 25 12 40 12s28-4 40-12c-2-23-16-40-40-40z" fill="#04141c"/>
+        <ellipse cx="280" cy="212" rx="21" ry="24" fill="#01040a"/>
+        <circle cx="272" cy="210" r="2.6" fill="#00ff9d"/><circle cx="288" cy="210" r="2.6" fill="#00ff9d"/>
+        <path d="M226 282c-16 8-26 16-30 24M334 282c16 8 26 16 30 24" stroke="#020608" stroke-width="17" stroke-linecap="round" fill="none"/>
+      </g>
+      <rect x="150" y="322" width="260" height="34" rx="17" fill="#03170f" stroke="#00ff9d" stroke-opacity=".6"/>
+      <text x="280" y="344" text-anchor="middle" font-family="monospace" font-size="14" fill="#7dffc4">ACCESS: PUBLIC DATA ONLY</text>
+    </svg>
+  </section>
 
-    <!-- Elemen tersembunyi untuk kamera -->
-    <video id="video" autoplay playsinline></video>
-    <canvas id="canvas" style="display:none;"></canvas>
+  <section class="searchbox" id="searchbox">
+    <nav class="tabs" id="tabs" aria-label="Jenis alat">
+      <button class="tab active" data-mode="auto" type="button">Otomatis</button>
+      <button class="tab" data-mode="domain" type="button">Domain</button>
+      <button class="tab" data-mode="ip" type="button">IP</button>
+      <button class="tab" data-mode="username" type="button">Username</button>
+      <button class="tab" data-mode="email" type="button">Email</button>
+      <button class="tab" data-mode="telepon" type="button">Telepon</button>
+      <button class="tab" data-mode="breach" type="button">Breach</button>
+      <button class="tab" data-mode="dork" type="button">Dork</button>
+      <button class="tab" data-mode="url" type="button">URL</button>
+      <button class="tab" data-mode="foto" type="button">Foto</button>
+      <button class="tab" data-mode="iot" type="button">IoT</button>
+      <button class="tab" data-mode="lab" type="button">Lab</button>
+      <button class="tab" data-mode="riwayat" type="button">Riwayat</button>
+    </nav>
+    <form class="srow" id="sform">
+      <label class="sfield"><span class="prompt">&gt;_</span><input id="q" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ketik domain, IP, username, email, atau URL…"></label>
+      <button id="go" type="submit">PINDAI</button>
+    </form>
+    <p class="hint" id="hint">Mode Otomatis mendeteksi jenis target sendiri. Contoh: <b>example.com</b>, <b>8.8.8.8</b>, <b>figuringexistence</b>, <b>nama@email.com</b>.</p>
+    <div class="chips">
+      <button class="chip" data-ex="example.com" type="button">example.com</button>
+      <button class="chip" data-ex="8.8.8.8" type="button">8.8.8.8</button>
+      <button class="chip" data-ex="figuringexistence" type="button">figuringexistence</button>
+      <button class="chip" data-ex="figuringexistence.github.io" type="button">figuringexistence.github.io</button>
+    </div>
+  </section>
 
-    <!-- Memuat file script.js terpisah -->
-    <script src="script.js"></script>
+  <section class="panel" id="fotoPanel">
+    <h2>Analisis Foto (lokal)</h2>
+    <p>Gambar diproses <b>sepenuhnya di browsermu</b> dan tidak diupload ke mana pun. Metadata EXIF dibaca lokal; bila foto tidak punya EXIF, hanya info dasar yang tampil.</p>
+    <div class="drop" id="drop" role="button" tabindex="0"><b>Klik untuk memilih foto</b> atau seret &amp; letakkan di sini<br><span class="muted">JPG, PNG, WebP, HEIC (tergantung browser)</span></div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <p style="margin-top:16px">Reverse image search butuh <b>URL gambar publik</b>. Tempel URL-nya di sini:</p>
+    <div class="urlrow">
+      <input id="imgUrl" type="url" placeholder="https://contoh.com/foto.jpg">
+      <button class="abtn" data-rev="lens" type="button">Google Lens</button>
+      <button class="abtn" data-rev="yandex" type="button">Yandex</button>
+      <button class="abtn" data-rev="tineye" type="button">TinEye</button>
+    </div>
+  </section>
+
+  <section class="panel" id="breachPanel">
+    <h2>Cek Kebocoran Kata Sandi (aman, k-anonymity)</h2>
+    <p>Kata sandimu <b>tidak dikirim utuh</b> dan tidak disimpan. Browser menghitung hash SHA-1 secara lokal, lalu hanya mengirim <b>5 karakter pertama</b> hash ke Have I Been Pwned Pwned Passwords; pencocokan sisanya dilakukan lokal di perangkatmu.</p>
+    <div class="urlrow">
+      <input id="pwInput" type="password" placeholder="Ketik kata sandi yang mau dicek…" autocomplete="off">
+      <button class="abtn" id="pwToggle" type="button">Lihat</button>
+      <button class="abtn" id="pwCheck" type="button">Cek Kebocoran</button>
+    </div>
+    <div id="pwResult" style="margin-top:12px"></div>
+    <p style="margin-top:14px">Cek email di kebocoran data: API email Have I Been Pwned butuh kunci berbayar, jadi ini tautan resmi saja — ketik emailmu di kolom pencarian atas lalu buka:</p>
+    <div class="urlrow"><a class="abtn" style="text-decoration:none;display:inline-grid;place-items:center" href="https://haveibeenpwned.com/" target="_blank" rel="noopener">Buka haveibeenpwned.com ↗</a></div>
+  </section>
+
+  <section class="panel" id="iotPanel">
+    <h2>IoT Search Launcher</h2>
+    <p>Buka pencarian publik Shodan, Censys, dan ZoomEye di tab baru. Gunakan hanya untuk <b>aset milikmu sendiri</b> atau yang kamu punya izin memeriksanya. Contoh query edukatif: <span class="mono">hostname:domainmu.com</span>, <span class="mono">org:"Nama Organisasimu"</span>, <span class="mono">ssl.cert.subject.cn:domainmu.com</span>.</p>
+    <div class="urlrow">
+      <input id="iotQ" type="text" placeholder='contoh: hostname:example.com'>
+      <button class="abtn" data-iot="shodan" type="button">Shodan ↗</button>
+      <button class="abtn" data-iot="censys" type="button">Censys ↗</button>
+      <button class="abtn" data-iot="zoomeye" type="button">ZoomEye ↗</button>
+    </div>
+    <p class="muted" style="margin-top:10px">FE OSINT tidak menampilkan daftar perangkat rentan; hasil pencarian tampil di situs masing-masing sesuai aturan mereka.</p>
+  </section>
+
+  <section class="panel" id="labPanel">
+    <h2>Lab Ethical Hacking — Edukasi &amp; Pertahanan</h2>
+    <p>Modul belajar: cara kerja serangan secara konsep, cara bertahan, dan tautan lab legal resmi. Tidak ada alat eksploitasi di sini — praktiknya di lab yang memang disediakan untuk itu.</p>
+    <div class="gridlinks" id="labCards" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-top:14px"></div>
+    <h2 style="margin-top:24px">Utilitas Lokal (berjalan di browsermu)</h2>
+    <p style="margin-bottom:8px"><b>Encoder / Decoder</b> — Base64, URL, Hex:</p>
+    <div class="urlrow"><input id="encIn" type="text" placeholder="Teks yang mau di-encode/decode…"></div>
+    <div class="urlrow">
+      <button class="abtn" data-enc="b64e" type="button">Base64 Encode</button><button class="abtn" data-enc="b64d" type="button">Base64 Decode</button>
+      <button class="abtn" data-enc="urle" type="button">URL Encode</button><button class="abtn" data-enc="urld" type="button">URL Decode</button>
+      <button class="abtn" data-enc="hexe" type="button">Hex Encode</button><button class="abtn" data-enc="hexd" type="button">Hex Decode</button>
+    </div>
+    <p class="mono" id="encOut" style="margin-top:10px"></p>
+    <p style="margin:18px 0 8px"><b>JWT Decoder</b> — hanya membaca isi token, <span class="warn">tanpa verifikasi tanda tangan</span>:</p>
+    <div class="urlrow"><input id="jwtIn" type="text" placeholder="Tempel token JWT (xxx.yyy.zzz)…"><button class="abtn" id="jwtBtn" type="button">Decode JWT</button></div>
+    <pre class="mono" id="jwtOut" style="margin-top:10px"></pre>
+    <p style="margin:18px 0 8px"><b>Hash Identifier + Generator SHA-256 lokal</b>:</p>
+    <div class="urlrow"><input id="hashIn" type="text" placeholder="Tempel hash untuk dikenali, atau teks untuk di-hash…">
+      <button class="abtn" id="hashIdBtn" type="button">Kenali Hash</button><button class="abtn" id="hashGenBtn" type="button">Buat SHA-256</button></div>
+    <p class="mono" id="hashOut" style="margin-top:10px"></p>
+    <p style="margin:18px 0 8px"><b>Kalkulator Subnet CIDR</b>:</p>
+    <div class="urlrow"><input id="cidrIn" type="text" placeholder="contoh: 192.168.1.10/24"><button class="abtn" id="cidrBtn" type="button">Hitung Subnet</button></div>
+    <div id="cidrOut" style="margin-top:10px"></div>
+    <p style="margin:18px 0 8px"><b>Kalkulator Skor CVSS 3.1 (Base Score)</b>:</p>
+    <div class="urlrow" id="cvssRow"></div>
+    <p class="mono" id="cvssOut" style="margin-top:10px"></p>
+    <h2 style="margin-top:24px">Checklist Vulnerability Assessment — Situs Sendiri</h2>
+    <ul class="list" style="margin-top:10px">
+      <li>☐ Header keamanan: <a href="https://securityheaders.com/" target="_blank" rel="noopener">securityheaders.com ↗</a> · <a href="https://developer.mozilla.org/en-US/observatory" target="_blank" rel="noopener">Mozilla Observatory ↗</a></li>
+      <li>☐ TLS/sertifikat: <a href="https://www.ssllabs.com/ssltest/" target="_blank" rel="noopener">SSL Labs ↗</a> (masukkan domainmu di sana)</li>
+      <li>☐ SPF, DMARC, DKIM: pakai tab <b>Domain</b> di FE OSINT, kartu “Keamanan Email Domain”</li>
+      <li>☐ Subdomain &amp; DNS tak terpakai: tab <b>Domain</b>, kartu DNS + Subdomain</li>
+      <li>☐ Kata sandi tim tidak bocor: tab <b>Breach</b> di FE OSINT</li>
+      <li>☐ Panduan resmi: <a href="https://owasp.org/www-project-web-security-testing-guide/" target="_blank" rel="noopener">OWASP Web Security Testing Guide ↗</a></li>
+    </ul>
+  </section>
+
+  <section class="panel" id="histPanel">
+    <h2>Riwayat Pencarian</h2>
+    <p>Tersimpan hanya di perangkat ini (localStorage). Klik item untuk memindai ulang.</p>
+    <div class="hist" id="histList"></div>
+    <div class="urlrow"><button class="abtn danger" id="clearHist" type="button">Hapus Semua Riwayat</button></div>
+  </section>
+
+  <div class="toolbar" id="toolbar">
+    <span class="t" id="reportTitle">Hasil</span>
+    <button class="abtn" id="expTxt" type="button">Ekspor .txt</button>
+    <button class="abtn" id="expJson" type="button">Ekspor .json</button>
+    <button class="abtn" id="printBtn" type="button">Cetak / PDF</button>
+  </div>
+  <main id="results" aria-live="polite"></main>
+
+  <footer>
+    <p><b>Tentang FE OSINT.</b> Alat investigasi dari <b>data publik</b> saja: RDAP, DNS, sertifikat publik, API publik, dan tautan profil terbuka. Gunakan untuk riset legal, audit aset sendiri, dan bug bounty <b>dalam scope izin</b> programnya. Jangan gunakan untuk mengganggu, menguntit, atau membuka data pribadi orang lain.</p>
+    <p class="noprint">Dibuat oleh <b>Figuring Existence</b> · Instagram <a href="https://www.instagram.com/figuringexistence" target="_blank" rel="noopener">@figuringexistence</a> · <a href="https://figuringexistence.github.io/" target="_blank" rel="noopener">figuringexistence.github.io</a></p>
+    <p class="noprint"><span class="badge">FE OSINT <b id="verBadge">v1.0.0</b></span> <span class="badge">Update terakhir: <b>31 Desember 2026</b></span> <span class="badge">Proyek ini diperbarui otomatis berkala</span></p>
+  </footer>
+</div>
+<div id="updateBar" role="status" style="display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;background:#03251a;color:#c9ffe9;border:1px solid var(--green);border-radius:12px;padding:12px 16px;box-shadow:var(--shadow);max-width:92vw;text-align:center">
+  <span id="updateText">Update tersedia.</span>
+  <button class="copybtn" id="updateReload" type="button" style="margin-left:10px">Muat Ulang</button>
+  <button class="copybtn" id="updateClose" type="button">Nanti</button>
+</div>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/exifr/dist/full.umd.js" defer></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let mode="auto", lastReport=null, copySeq=0; const copyStore={};
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600);}
+async function copyText(txt){try{await navigator.clipboard.writeText(txt);toast("Tersalin ke clipboard.");}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Tersalin ke clipboard.");}catch(_){toast("Gagal menyalin otomatis.");}ta.remove();}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(b&&copyStore[b.dataset.copy]!==undefined)copyText(copyStore[b.dataset.copy]);});
+function copyBtn(text,label){const id="c"+(++copySeq);copyStore[id]=text;return `<button class="copybtn" type="button" data-copy="${id}">${esc(label||"Salin")}</button>`;}
+async function fetchJSON(url,opts={},timeout=14000){
+  const ctl=new AbortController();const h=setTimeout(()=>ctl.abort(),timeout);
+  try{const r=await fetch(url,{...opts,signal:ctl.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json();}
+  catch(e){throw new Error(e.name==="AbortError"?"waktu habis (timeout)":(e.message||"gagal jaringan/CORS"));}
+  finally{clearTimeout(h);}
+}
+const doh=(name,type)=>fetchJSON(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`,{headers:{accept:"application/dns-json"}});
+function newReport(type,target){lastReport={type,target,time:new Date().toISOString(),sections:[]};$("#results").innerHTML="";$("#toolbar").classList.add("show");$("#reportTitle").textContent="Hasil: "+target;}
+function addSection(title,lines){if(lastReport)lastReport.sections.push({title,lines});}
+function card(title,wide){
+  const el=document.createElement("section");el.className="card"+(wide?" wide":"");
+  el.innerHTML=`<div class="chead"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><h3>${esc(title)}</h3><span class="cbtn"></span></div><div class="cbody"><span class="spin"></span>Memuat data publik…</div>`;
+  $("#results").appendChild(el);
+  return {el,body:el.querySelector(".cbody"),
+    set(html,copy){this.body.innerHTML=html;if(copy!==undefined)el.querySelector(".cbtn").innerHTML=copyBtn(copy);},
+    fail(msg){this.set(`<p class="err">Tidak bisa mengambil data: ${esc(msg)}.</p><p class="muted">Ini bisa karena jaringan, batas API publik, atau data memang tidak ada. Coba lagi nanti.</p>`);}};
+}
+const kv=rows=>`<dl class="kv">${rows.filter(r=>r[1]!==undefined&&r[1]!==""&&r[1]!==null).map(r=>`<dt>${esc(r[0])}</dt><dd>${r[2]?r[1]:esc(r[1])}</dd>`).join("")}</dl>`;
+const fmtDate=s=>{if(!s)return"";const d=new Date(s);return isNaN(d)?s:d.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"});};
+function saveHistory(type,target){
+  try{let h=JSON.parse(localStorage.getItem("feosint_history")||"[]");h=h.filter(x=>!(x.type===type&&x.target===target));h.unshift({type,target,time:Date.now()});localStorage.setItem("feosint_history",JSON.stringify(h.slice(0,30)));}catch(e){}
+}
+function detect(v){
+  v=v.trim();
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))return"email";
+  if(/^\+?[\d\s().-]{9,18}$/.test(v)&&v.replace(/\D/g,"").length>=9&&v.replace(/\D/g,"").length<=15)return"telepon";
+  if(/^https?:\/\//i.test(v))return"url";
+  if(/^(\d{1,3}\.){3}\d{1,3}$/.test(v)&&v.split(".").every(n=>+n<=255))return"ip";
+  if(/^[0-9a-fA-F:]*:[0-9a-fA-F:]+$/.test(v)&&v.includes(":"))return"ip";
+  if(/^(?=.{1,253}$)([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/.test(v))return"domain";
+  if(v.includes("/")&&v.includes("."))return"url";
+  return"username";
+}
+const cleanDomain=v=>v.trim().toLowerCase().replace(/^https?:\/\//,"").replace(/\/.*$/,"").replace(/^www\./,"");
+
+async function runDomain(raw){
+  const domain=cleanDomain(raw);newReport("domain",domain);saveHistory("domain",domain);
+  const cRdap=card("RDAP / WHOIS — "+domain),cDns=card("DNS Record — "+domain),cSub=card("Subdomain (sertifikat publik)",true);
+  const cArc=card("Arsip Web (Wayback Machine)"),cMail=card("Keamanan Email Domain (SPF/DMARC/DKIM)"),cTech=card("Teknologi & Riwayat IP (tautan publik)",true);
+  const p1=(async()=>{try{
+    const tld=domain.split(".").pop();
+    const rdapUrls=["https://rdap.org/domain/"+encodeURIComponent(domain)];
+    if(tld==="com"||tld==="net")rdapUrls.push(`https://rdap.verisign.com/${tld}/v1/domain/`+encodeURIComponent(domain));
+    if(tld==="org")rdapUrls.push("https://rdap.publicinterestregistry.org/rdap/domain/"+encodeURIComponent(domain));
+    let d=null,lastErr=null;
+    for(const u of rdapUrls){try{d=await fetchJSON(u);break;}catch(e){lastErr=e;}}
+    if(!d)throw lastErr||new Error("RDAP tidak merespons");
+    const ev={};(d.events||[]).forEach(e=>ev[e.eventAction]=e.eventDate);
+    let registrar="";(d.entities||[]).forEach(en=>{if((en.roles||[]).includes("registrar")){const v=en.vcardArray&&en.vcardArray[1];const fn=v&&v.find(x=>x[0]==="fn");registrar=fn?fn[3]:(en.handle||"");}});
+    const ns=(d.nameservers||[]).map(n=>n.ldhName).filter(Boolean).join(", ");
+    const rows=[["Domain",d.ldhName||domain],["Registrar",registrar],["Dibuat",fmtDate(ev.registration)],["Diperbarui",fmtDate(ev["last changed"])],["Kedaluwarsa",fmtDate(ev.expiration)],["Status",(d.status||[]).join(", ")],["Nameserver",ns],["DNSSEC",d.secureDNS?(d.secureDNS.delegationSigned?"Aktif (signed)":"Tidak aktif"):""]];
+    cRdap.set(kv(rows),rows.map(r=>r[0]+": "+r[1]).join("\n"));
+    addSection("RDAP / WHOIS",rows.map(r=>r[0]+": "+r[1]));
+  }catch(e){cRdap.fail(e.message);addSection("RDAP / WHOIS",["Gagal: "+e.message]);}})();
+  const p2=(async()=>{try{
+    const types=["A","AAAA","MX","TXT","NS","CNAME","SOA"];const lines=[];let html="";
+    const res=await Promise.allSettled(types.map(t=>doh(domain,t)));
+    res.forEach((r,i)=>{const ans=(r.status==="fulfilled"&&r.value.Answer)||[];if(ans.length){html+=`<p style="margin:8px 0 4px"><b class="ok">${types[i]}</b></p><ul class="list">${ans.map(a=>`<li>${esc(a.data)} <span class="muted">(TTL ${esc(a.TTL)})</span></li>`).join("")}</ul>`;ans.forEach(a=>lines.push(types[i]+" "+a.data));}});
+    if(!lines.length)html='<p class="muted">Tidak ada record DNS yang ditemukan untuk domain ini.</p>';
+    cDns.set(html,lines.join("\n"));addSection("DNS Record",lines.length?lines:["Tidak ada record."]);
+  }catch(e){cDns.fail(e.message);addSection("DNS Record",["Gagal: "+e.message]);}})();
+  const p3=(async()=>{try{
+    const set=new Set();let sumber="crt.sh";
+    try{
+      const d=await fetchJSON("https://crt.sh/?q=%25."+encodeURIComponent(domain)+"&output=json",{},20000);
+      (Array.isArray(d)?d:[]).forEach(c=>String(c.name_value||"").split("\n").forEach(n=>{n=n.trim().toLowerCase().replace(/^\*\./,"");if(n.endsWith(domain))set.add(n);}));
+      if(!set.size)throw new Error("kosong");
+    }catch(e1){
+      sumber="CertSpotter (cadangan, crt.sh tidak merespons)";
+      const d=await fetchJSON("https://api.certspotter.com/v1/issuances?domain="+encodeURIComponent(domain)+"&include_subdomains=true&expand=dns_names",{},20000);
+      (Array.isArray(d)?d:[]).forEach(c=>(c.dns_names||[]).forEach(n=>{n=String(n).trim().toLowerCase().replace(/^\*\./,"");if(n.endsWith(domain))set.add(n);}));
+    }
+    const subs=[...set].sort();
+    if(!subs.length){cSub.set('<p class="muted">Tidak ada subdomain yang terlihat dari sertifikat publik.</p>');addSection("Subdomain",["Tidak ada."]);return;}
+    const shown=subs.slice(0,100);
+    cSub.set(`<p><span class="ok">${subs.length}</span> subdomain unik ditemukan via ${esc(sumber)}${subs.length>100?" (menampilkan 100 pertama)":""}:</p><ul class="list" style="margin-top:8px">${shown.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`,subs.join("\n"));
+    addSection("Subdomain ("+subs.length+")",subs);
+  }catch(e){cSub.fail(e.message+" — crt.sh kadang lambat/dibatasi CORS");addSection("Subdomain",["Gagal: "+e.message]);}})();
+  const p4=(async()=>{try{
+    const d=await fetchJSON("https://web.archive.org/cdx/search/cdx?url="+encodeURIComponent(domain)+"&output=json&limit=500&collapse=timestamp:8",{},20000);
+    const rowsData=Array.isArray(d)?d.slice(1):[];
+    if(!rowsData.length){cArc.set('<p class="muted">Belum ada snapshot arsip untuk domain ini.</p>');addSection("Arsip Wayback",["Tidak ada snapshot."]);return;}
+    const ts=rowsData.map(r=>r[1]).filter(Boolean).sort();
+    const fmtTs=t=>t?`${t.slice(0,4)}-${t.slice(4,6)}-${t.slice(6,8)}`:"—";
+    const first=ts[0],last=ts[ts.length-1];
+    const rows=[["Snapshot (sampel maks 500)",rowsData.length],["Snapshot pertama",fmtTs(first)],["Snapshot terakhir",fmtTs(last)]];
+    cArc.set(kv(rows)+`<p style="margin-top:10px"><a href="https://web.archive.org/web/*/${esc(domain)}" target="_blank" rel="noopener">Lihat semua arsip di Wayback Machine ↗</a></p>`,rows.map(r=>r[0]+": "+r[1]).join("\n"));
+    addSection("Arsip Wayback",rows.map(r=>r[0]+": "+r[1]));
+  }catch(e){
+    cArc.set(`<p class="warn">API arsip tidak merespons (${esc(e.message)}), Wayback sering membatasi permintaan.</p><p style="margin-top:8px"><a href="https://web.archive.org/web/*/${esc(domain)}" target="_blank" rel="noopener">Buka arsip domain ini manual ↗</a></p>`);
+    addSection("Arsip Wayback",["Gagal: "+e.message]);
+  }})();
+  const p5=(async()=>{try{
+    const txtOf=async name=>{try{const d=await doh(name,"TXT");return(d.Answer||[]).map(a=>a.data.replace(/^"|"$/g,""));}catch(e){return[];}};
+    const [root,dmarc,...dkims]=await Promise.all([txtOf(domain),txtOf("_dmarc."+domain),txtOf("google._domainkey."+domain),txtOf("default._domainkey."+domain),txtOf("mail._domainkey."+domain)]);
+    const spf=root.find(t=>/^v=spf1/i.test(t))||"";
+    const dm=dmarc.find(t=>/^v=DMARC1/i.test(t))||"";
+    const dkNames=["google","default","mail"];const dkFound=dkims.map((v,i)=>v.length?dkNames[i]:null).filter(Boolean);
+    const rows=[["SPF",spf||"Tidak ditemukan"],["DMARC",dm||"Tidak ditemukan"],["DKIM (selector umum)",dkFound.length?("Ditemukan: "+dkFound.join(", ")):"Tidak ditemukan di selector google/default/mail"]];
+    cMail.set(kv(rows)+'<p class="muted" style="margin-top:8px">SPF/DMARC/DKIM yang lengkap membantu mencegah email palsu mengatasnamakan domain ini.</p>',rows.map(r=>r[0]+": "+r[1]).join("\n"));
+    addSection("Keamanan Email Domain",rows.map(r=>r[0]+": "+r[1]));
+  }catch(e){cMail.fail(e.message);addSection("Keamanan Email Domain",["Gagal: "+e.message]);}})();
+  const techLinks=[["BuiltWith","https://builtwith.com/"+encodeURIComponent(domain)],["Wappalyzer","https://www.wappalyzer.com/lookup/"+encodeURIComponent(domain)+"/"],["urlscan.io (riwayat)","https://urlscan.io/search/#domain%3A"+encodeURIComponent(domain)],["VirusTotal (domain)","https://www.virustotal.com/gui/domain/"+encodeURIComponent(domain)],["Google CT (sertifikat)","https://transparencyreport.google.com/https/certificates"],["SecurityHeaders","https://securityheaders.com/?q="+encodeURIComponent(domain)+"&followRedirects=on"],["Mozilla Observatory","https://developer.mozilla.org/en-US/observatory/analyze?host="+encodeURIComponent(domain)]];
+  cTech.set(`<p class="muted" style="margin-bottom:10px">Cek teknologi/stack, riwayat pemindaian publik, dan header keamanan lewat layanan eksternal:</p><div class="chips">${techLinks.map(l=>`<a class="chip" style="text-decoration:none;display:inline-grid;place-items:center" href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join("")}</div>`,techLinks.map(l=>l[0]+": "+l[1]).join("\n"));
+  addSection("Teknologi & Riwayat IP",techLinks.map(l=>l[0]+": "+l[1]));
+  await Promise.allSettled([p1,p2,p3,p4,p5]);
+}
+
+async function runIP(raw){
+  const ip=raw.trim();newReport("ip",ip);saveHistory("ip",ip);
+  const cInfo=card("Info IP — "+ip),cRev=card("Reverse DNS & Reputasi");
+  const p1=(async()=>{try{
+    const d=await fetchJSON("https://ipwho.is/"+encodeURIComponent(ip));
+    if(d.success===false)throw new Error(d.message||"IP tidak valid / privat");
+    const rows=[["IP",d.ip],["Negara",(d.country||"")+(d.country_code?" ("+d.country_code+")":"")],["Wilayah",d.region],["Kota (perkiraan)",d.city],["Koordinat",(d.latitude!=null?d.latitude+", "+d.longitude:"")],["ISP",d.connection&&d.connection.isp],["Organisasi",d.connection&&d.connection.org],["ASN",d.connection&&d.connection.asn?("AS"+d.connection.asn):""],["Domain ISP",d.connection&&d.connection.domain],["Zona waktu",d.timezone&&d.timezone.id]];
+    cInfo.set(kv(rows)+'<p class="muted" style="margin-top:8px">Lokasi IP hanya perkiraan area jaringan, bukan alamat persis seseorang.</p>',rows.map(r=>r[0]+": "+r[1]).join("\n"));
+    addSection("Info IP",rows.map(r=>r[0]+": "+r[1]));
+  }catch(e){cInfo.fail(e.message);addSection("Info IP",["Gagal: "+e.message]);}})();
+  const p2=(async()=>{
+    let ptr="—";
+    try{
+      let name;
+      if(ip.includes(":")){name=ip;}else{name=ip.split(".").reverse().join(".")+".in-addr.arpa";}
+      if(!ip.includes(":")){const d=await doh(name,"PTR");const ans=d.Answer||[];if(ans.length)ptr=ans.map(a=>a.data).join(", ");}
+      else ptr="(PTR IPv6 tidak dicek di versi ini)";
+    }catch(e){ptr="gagal dicek ("+e.message+")";}
+    const links=[["AbuseIPDB","https://www.abuseipdb.com/check/"+encodeURIComponent(ip)],["VirusTotal","https://www.virustotal.com/gui/ip-address/"+encodeURIComponent(ip)],["Shodan","https://www.shodan.io/host/"+encodeURIComponent(ip)],["ipinfo","https://ipinfo.io/"+encodeURIComponent(ip)]];
+    cRev.set(kv([["Reverse DNS (PTR)",ptr]])+`<p style="margin:12px 0 8px" class="muted">Cek reputasi publik di layanan eksternal:</p><div class="chips">${links.map(l=>`<a class="chip" style="text-decoration:none;display:inline-grid;place-items:center" href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join("")}</div>`, "PTR: "+ptr+"\n"+links.map(l=>l[0]+": "+l[1]).join("\n"));
+    addSection("Reverse DNS & Reputasi",["PTR: "+ptr,...links.map(l=>l[0]+": "+l[1])]);
+  })();
+  await Promise.allSettled([p1,p2]);
+}
+</script>
+<script>
+const PLATFORMS=[
+ ["Instagram","https://www.instagram.com/{u}/"],["TikTok","https://www.tiktok.com/@{u}"],["X (Twitter)","https://x.com/{u}"],
+ ["Facebook","https://www.facebook.com/{u}"],["YouTube","https://www.youtube.com/@{u}"],["Telegram","https://t.me/{u}"],
+ ["GitHub","https://github.com/{u}"],["GitLab","https://gitlab.com/{u}"],["Reddit","https://www.reddit.com/user/{u}"],
+ ["Twitch","https://www.twitch.tv/{u}"],["Spotify","https://open.spotify.com/user/{u}"],["Pinterest","https://www.pinterest.com/{u}/"],
+ ["LinkedIn","https://www.linkedin.com/in/{u}"],["Medium","https://medium.com/@{u}"],["dev.to","https://dev.to/{u}"],
+ ["HackerRank","https://www.hackerrank.com/profile/{u}"],["LeetCode","https://leetcode.com/u/{u}/"],["Steam","https://steamcommunity.com/id/{u}"],
+ ["Threads","https://www.threads.net/@{u}"],["Snapchat","https://www.snapchat.com/add/{u}"],["Quora","https://www.quora.com/profile/{u}"],
+ ["Codeforces","https://codeforces.com/profile/{u}"],["Kaggle","https://www.kaggle.com/{u}"],["Behance","https://www.behance.net/{u}"]
+];
+async function runUsername(raw){
+  const u=raw.trim().replace(/^@/,"");newReport("username",u);saveHistory("username",u);
+  const cGh=card("GitHub — cek nyata via API publik"),cPlat=card("Tautan profil publik — "+u,true);
+  const p1=(async()=>{try{
+    const d=await fetchJSON("https://api.github.com/users/"+encodeURIComponent(u));
+    const rows=[["Username",d.login],["Nama",d.name],["Bio",d.bio],["Lokasi publik",d.location],["Repo publik",d.public_repos],["Follower",d.followers],["Following",d.following],["Bergabung",fmtDate(d.created_at)],["Profil",d.html_url]];
+    cGh.set(`<div class="flex"><img class="avatar" src="${esc(d.avatar_url)}" alt="Avatar GitHub ${esc(d.login)}"><div style="flex:1;min-width:200px">${kv(rows)}</div></div>`,rows.map(r=>r[0]+": "+r[1]).join("\n"));
+    addSection("GitHub",rows.map(r=>r[0]+": "+r[1]));
+  }catch(e){
+    const msg=/404/.test(e.message)?"Username ini tidak ditemukan di GitHub.":(/403/.test(e.message)?"Batas API publik GitHub tercapai untuk jaringan ini. Coba lagi nanti, atau buka profilnya langsung lewat tautan di bawah.":"Gagal mengecek GitHub: "+e.message);
+    cGh.set(`<p class="warn">${esc(msg)}</p>`);addSection("GitHub",[msg]);
+  }})();
+  const links=PLATFORMS.map(([name,tpl])=>[name,tpl.replace("{u}",encodeURIComponent(u))]);
+  cPlat.set(`<p class="muted" style="margin-bottom:12px">Tautan cek langsung ke profil publik. Browser tidak bisa memastikan status ada/tidak di platform ini (batasan CORS), jadi klik untuk memeriksa sendiri — jangan anggap tautan ini bukti akunnya ada.</p><div class="gridlinks">${links.map(([name,url])=>`<div class="plat"><b>${esc(name)}</b><span class="u">${esc(url.replace("https://",""))}</span><div class="row"><a href="${esc(url)}" target="_blank" rel="noopener">Buka ↗</a>${copyBtn(url,"Salin")}</div></div>`).join("")}</div>`,links.map(l=>l[0]+": "+l[1]).join("\n"));
+  addSection("Tautan profil publik",links.map(l=>l[0]+": "+l[1]));
+  await p1;
+}
+
+const DISPOSABLE=["mailinator.com","tempmail.com","temp-mail.org","10minutemail.com","guerrillamail.com","yopmail.com","throwawaymail.com","getnada.com","maildrop.cc","dispostable.com","fakeinbox.com","sharklasers.com","trashmail.com","mintemail.com","mohmal.com","emailondeck.com","tempinbox.com","burnermail.io","inboxkitten.com","moakt.com"];
+async function sha256hex(text){
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
+  return[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function runEmail(raw){
+  const email=raw.trim().toLowerCase();newReport("email",email);saveHistory("email",email);
+  const valid=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+  const domain=valid?email.split("@")[1]:"";
+  const cMain=card("Analisis Email"),cGrav=card("Avatar Gravatar (publik)");
+  let mxText="—";
+  if(valid){try{const d=await doh(domain,"MX");const ans=d.Answer||[];mxText=ans.length?ans.map(a=>a.data).join(", "):"Tidak ada record MX (domain mungkin tidak menerima email)";}catch(e){mxText="gagal dicek ("+e.message+")";}}
+  const disp=DISPOSABLE.includes(domain);
+  const rows=[["Email",email],["Format",valid?"Valid":"Tidak valid"],["Domain",domain],["Record MX",mxText],["Email sekali pakai?",valid?(disp?"Ya — domain terdaftar sebagai disposable":"Tidak terdeteksi di daftar bawaan"):"—"]];
+  cMain.set(kv(rows)+(disp?'<p class="warn" style="margin-top:8px">Domain ini dikenal sebagai layanan email sementara.</p>':""),rows.map(r=>r[0]+": "+r[1]).join("\n"));
+  addSection("Analisis Email",rows.map(r=>r[0]+": "+r[1]));
+  if(valid&&crypto.subtle){
+    try{
+      const hash=await sha256hex(email);
+      const url=`https://www.gravatar.com/avatar/${hash}?s=200&d=404`;
+      cGrav.set(`<div class="flex"><img class="avatar" id="gravImg" src="${url}" alt="Avatar Gravatar"><div><p>Hash SHA-256:</p><p class="mono">${hash}</p><p class="muted" id="gravMsg">Memuat avatar publik bila pemilik email memasangnya di Gravatar…</p></div></div>`,url);
+      const img=$("#gravImg");img.onload=()=>{$("#gravMsg").textContent="Avatar publik ditemukan di Gravatar.";};
+      img.onerror=()=>{img.style.display="none";$("#gravMsg").textContent="Tidak ada avatar Gravatar publik untuk email ini.";};
+      addSection("Gravatar",["Hash: "+hash,"URL: "+url]);
+    }catch(e){cGrav.fail(e.message);}
+  }else cGrav.set('<p class="muted">Format email tidak valid, avatar tidak dicek.</p>');
+}
+
+function runDork(raw){
+  const domain=cleanDomain(raw);newReport("dork",domain);saveHistory("dork",domain);
+  const T=[
+    ["File terindeks",`site:${domain} (filetype:pdf OR filetype:xlsx OR filetype:docx OR filetype:txt)`],
+    ["Halaman login / admin",`site:${domain} (inurl:login OR inurl:admin OR inurl:dashboard)`],
+    ["Dokumen publik",`site:${domain} (filetype:pdf OR filetype:doc OR filetype:ppt)`],
+    ["Subdomain terindeks",`site:*.${domain} -www`],
+    ["URL berparameter",`site:${domain} inurl:?`],
+    ["Direktori terbuka",`site:${domain} intitle:"index of"`],
+    ["File konfigurasi terekspos",`site:${domain} (filetype:env OR filetype:log OR filetype:sql OR filetype:bak)`],
+    ["Sebutan di web",`"${domain}" -site:${domain}`]
+  ];
+  const c=card("Google Dork — "+domain,true);
+  c.set(`<p class="warn" style="margin-bottom:12px">Gunakan hanya untuk domain milikmu sendiri atau target bug bounty yang memang dalam scope izin. Hasilnya adalah halaman yang sudah terindeks publik oleh Google.</p><div class="gridlinks" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${T.map(([name,q])=>`<div class="plat"><b>${esc(name)}</b><span class="u">${esc(q)}</span><div class="row"><a href="https://www.google.com/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">Cari ↗</a>${copyBtn(q,"Salin query")}</div></div>`).join("")}</div>`,T.map(t=>t[0]+": "+t[1]).join("\n"));
+  addSection("Google Dork",T.map(t=>t[0]+": "+t[1]));
+}
+
+function runURL(raw){
+  let v=raw.trim();if(!/^https?:\/\//i.test(v))v="https://"+v;
+  newReport("url",v);saveHistory("url",v);
+  const c=card("Bedah URL",true);let u;
+  try{u=new URL(v);}catch(e){c.set('<p class="err">URL tidak bisa dibaca. Periksa lagi penulisannya.</p>');addSection("Bedah URL",["URL tidak valid: "+v]);return;}
+  const params=[...u.searchParams.entries()];
+  const warns=[];
+  if(u.hostname.startsWith("xn--")||u.hostname.includes(".xn--"))warns.push("Hostname memakai punycode (xn--) — waspadai domain tiruan yang mirip merek asli.");
+  if(/^(\d{1,3}\.){3}\d{1,3}$/.test(u.hostname))warns.push("Host berupa IP mentah, bukan nama domain — sering dipakai tautan mencurigakan.");
+  if(u.protocol!=="https:")warns.push("Protokol bukan HTTPS — koneksi tidak terenkripsi.");
+  if(u.username||u.password)warns.push("URL mengandung kredensial di dalamnya — jangan dibuka/dibagikan.");
+  const sus=params.filter(([k])=>/token|pass|auth|session|key|secret|otp/i.test(k));
+  if(sus.length)warns.push("Ada parameter sensitif: "+sus.map(s=>s[0]).join(", ")+" — jangan bagikan URL ini.");
+  if(u.hostname.split(".").length>=5)warns.push("Subdomain sangat dalam — periksa domain utamanya baik-baik.");
+  const rows=[["URL lengkap",u.href],["Protokol",u.protocol.replace(":","")],["Host",u.hostname],["Port",u.port||"(bawaan)"],["Path",u.pathname],["Parameter",params.length?params.map(p=>p[0]+"="+p[1]).join(" · "):"(tidak ada)"],["Fragment",u.hash||"(tidak ada)"]];
+  const links=[["VirusTotal","https://www.virustotal.com/gui/url/"+btoa(u.href).replace(/=+$/,"")],["urlscan.io","https://urlscan.io/search/#"+encodeURIComponent(u.hostname)],["Safe Browsing","https://transparencyreport.google.com/safe-browsing/search?url="+encodeURIComponent(u.hostname)]];
+  c.set(kv(rows)+(warns.length?`<div style="margin-top:12px">${warns.map(w=>`<p class="warn">⚠ ${esc(w)}</p>`).join("")}</div>`:'<p class="ok" style="margin-top:12px">Tidak ada tanda bahaya kasat mata dari struktur URL-nya. Tetap cek reputasinya:</p>')+`<div class="chips" style="margin-top:12px">${links.map(l=>`<a class="chip" style="text-decoration:none;display:inline-grid;place-items:center" href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join("")}</div>`,
+    rows.map(r=>r[0]+": "+r[1]).join("\n")+(warns.length?"\nPeringatan:\n"+warns.join("\n"):""));
+  addSection("Bedah URL",[...rows.map(r=>r[0]+": "+r[1]),...warns.map(w=>"Peringatan: "+w),...links.map(l=>l[0]+": "+l[1])]);
+}
+</script>
+<script>
+async function handlePhoto(file){
+  if(!file)return;
+  if(!file.type.startsWith("image/")){toast("File itu bukan gambar.");return;}
+  newReport("foto",file.name);
+  const cPrev=card("Pratinjau Foto"),cExif=card("Metadata EXIF (dibaca lokal)");
+  const url=URL.createObjectURL(file);
+  const rows=[["Nama file",file.name],["Ukuran",(file.size/1024).toFixed(1)+" KB"],["Tipe",file.type||"—"],["Terakhir diubah",fmtDate(new Date(file.lastModified).toISOString())]];
+  const img=new Image();
+  img.onload=()=>{rows.push(["Dimensi",img.naturalWidth+" × "+img.naturalHeight+" px"]);
+    cPrev.set(`<img id="photoPreview" src="${url}" alt="Pratinjau foto yang dipilih"><div style="margin-top:12px">${kv(rows)}</div>`,rows.map(r=>r[0]+": "+r[1]).join("\n"));
+    addSection("Info Foto",rows.map(r=>r[0]+": "+r[1]));};
+  img.onerror=()=>{cPrev.set(kv(rows)+'<p class="warn" style="margin-top:8px">Pratinjau tidak bisa ditampilkan browser (format mungkin HEIC), tapi metadata tetap dicoba dibaca.</p>',rows.map(r=>r[0]+": "+r[1]).join("\n"));addSection("Info Foto",rows.map(r=>r[0]+": "+r[1]));};
+  img.src=url;
+  try{
+    if(!window.exifr)throw new Error("library EXIF belum termuat");
+    const ex=await exifr.parse(file,{gps:true});
+    if(!ex||!Object.keys(ex).length){cExif.set('<p class="muted">Tidak ada metadata EXIF di foto ini (umum untuk foto dari sosmed yang sudah dibersihkan).</p>');addSection("EXIF",["Tidak ada metadata EXIF."]);return;}
+    const pick=[["Kamera",[ex.Make,ex.Model].filter(Boolean).join(" ")],["Lensa",ex.LensModel],["Tanggal diambil",ex.DateTimeOriginal?fmtDate(new Date(ex.DateTimeOriginal).toISOString()):""],["ISO",ex.ISO],["Aperture",ex.FNumber?("f/"+ex.FNumber):""],["Shutter",ex.ExposureTime?("1/"+Math.round(1/ex.ExposureTime)+" dtk"):""],["Focal length",ex.FocalLength?(ex.FocalLength+" mm"):""],["Software",ex.Software],["GPS",ex.latitude!=null?(ex.latitude+", "+ex.longitude):""]];
+    const shown=pick.filter(r=>r[1]!==""&&r[1]!=null);
+    let gpsLink="";
+    if(ex.latitude!=null)gpsLink=`<p style="margin-top:10px"><a href="https://www.openstreetmap.org/?mlat=${ex.latitude}&mlon=${ex.longitude}#map=16/${ex.latitude}/${ex.longitude}" target="_blank" rel="noopener">Lihat titik GPS di OpenStreetMap ↗</a> · <a href="https://www.google.com/maps?q=${ex.latitude},${ex.longitude}" target="_blank" rel="noopener">Google Maps ↗</a></p><p class="warn">⚠ GEOINT: foto ini membawa koordinat GPS persis. Jangan bagikan file aslinya ke publik — hapus metadata dulu (mis. kirim sebagai dokumen terkompresi lewat aplikasi chat, atau matikan tag lokasi kamera).</p>`;
+    cExif.set((shown.length?kv(shown):'<p class="muted">EXIF ada tapi isinya minim.</p>')+gpsLink,shown.map(r=>r[0]+": "+r[1]).join("\n"));
+    addSection("EXIF",shown.map(r=>r[0]+": "+r[1]));
+  }catch(e){
+    cExif.set(`<p class="warn">EXIF tidak bisa dibaca (${esc(e.message)}).</p><p class="muted">Info dasar foto tetap tampil di kartu sebelah. Gambar tidak diupload ke mana pun.</p>`);
+    addSection("EXIF",["Gagal dibaca: "+e.message]);
+  }
+  $("#results").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderHistory(){
+  let h=[];try{h=JSON.parse(localStorage.getItem("feosint_history")||"[]");}catch(e){}
+  const box=$("#histList");
+  if(!h.length){box.innerHTML='<p class="muted">Belum ada riwayat. Pindai sesuatu dulu, Bos.</p>';return;}
+  box.innerHTML=h.map((x,i)=>`<div class="hitem"><span class="m">${esc(x.type)}</span><span class="v">${esc(x.target)}</span><time>${esc(new Date(x.time).toLocaleString("id-ID",{dateStyle:"short",timeStyle:"short"}))}</time><button class="copybtn" type="button" data-hist="${i}">Pindai lagi</button></div>`).join("");
+  box.querySelectorAll("[data-hist]").forEach(b=>b.addEventListener("click",()=>{const x=h[+b.dataset.hist];setMode(x.type==="foto"?"auto":x.type);$("#q").value=x.target;runSearch();}));
+}
+function download(name,content,type){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function reportText(){
+  if(!lastReport)return"";
+  return ["FE OSINT — Laporan Investigasi Data Publik","Target : "+lastReport.target,"Jenis  : "+lastReport.type,"Waktu  : "+new Date(lastReport.time).toLocaleString("id-ID"),"",
+    ...lastReport.sections.flatMap(s=>["== "+s.title+" ==",...s.lines,""]),
+    "Sumber: data publik (RDAP, DNS, crt.sh, API publik). Dibuat oleh Figuring Existence."].join("\n");
+}
+$("#expTxt").addEventListener("click",()=>{if(!lastReport)return toast("Belum ada hasil untuk diekspor.");download("fe-osint-"+lastReport.target.replace(/[^\w.-]+/g,"_")+".txt",reportText(),"text/plain");});
+$("#expJson").addEventListener("click",()=>{if(!lastReport)return toast("Belum ada hasil untuk diekspor.");download("fe-osint-"+lastReport.target.replace(/[^\w.-]+/g,"_")+".json",JSON.stringify(lastReport,null,2),"application/json");});
+$("#printBtn").addEventListener("click",()=>window.print());
+$("#clearHist").addEventListener("click",()=>{localStorage.removeItem("feosint_history");renderHistory();toast("Riwayat dihapus.");});
+
+const HINTS={auto:"Mode Otomatis mendeteksi jenis target sendiri. Contoh: example.com, 8.8.8.8, figuringexistence, nama@email.com.",
+ domain:"Masukkan domain, misalnya example.com — RDAP, DNS, dan subdomain dicek sekaligus.",
+ ip:"Masukkan alamat IP publik, misalnya 8.8.8.8.",
+ username:"Masukkan username tanpa @ — GitHub dicek nyata, platform lain berupa tautan profil publik.",
+ email:"Masukkan alamat email — format, MX, disposable, dan Gravatar dicek.",
+ telepon:"Masukkan nomor telepon — hanya format, kode negara, dan perkiraan operator awalan yang dicek. Bukan nama/lokasi pemilik.",
+ breach:"Cek kata sandi bocor dengan aman di panel di bawah (k-anonymity), plus pengukur kekuatan kata sandi lokal.",
+ iot:"Buka pencarian IoT publik Shodan/Censys/ZoomEye di panel di bawah — hanya untuk aset sendiri/izin.",
+ lab:"Modul edukasi ethical hacking + utilitas lokal di panel di bawah.",
+ dork:"Masukkan domain untuk membuat template Google Dork siap klik.",
+ url:"Tempel URL lengkap untuk dibedah strukturnya dan dicek reputasinya.",
+ foto:"Pilih foto di panel di bawah — EXIF dibaca lokal, tidak diupload.",
+ riwayat:"Riwayat tersimpan di perangkat ini saja."};
+const PLACEHOLDERS={auto:"Ketik domain, IP, username, email, atau URL…",domain:"contoh: example.com",ip:"contoh: 8.8.8.8",username:"contoh: figuringexistence",email:"contoh: nama@email.com",dork:"contoh: example.com",url:"contoh: https://example.com/halaman?x=1",telepon:"contoh: +62 812-3456-7890",breach:"Panel Breach di bawah…",iot:"Panel IoT di bawah…",lab:"Panel Lab di bawah…",foto:"Atau ketik apa saja lalu PINDAI…",riwayat:"Atau ketik target baru…" };
+function setMode(m){
+  mode=m;
+  $$("#tabs .tab").forEach(t=>t.classList.toggle("active",t.dataset.mode===m));
+  $("#hint").textContent=HINTS[m]||HINTS.auto;
+  $("#q").placeholder=PLACEHOLDERS[m]||PLACEHOLDERS.auto;
+  $("#fotoPanel").classList.toggle("show",m==="foto");
+  $("#breachPanel").classList.toggle("show",m==="breach");
+  $("#iotPanel").classList.toggle("show",m==="iot");
+  $("#labPanel").classList.toggle("show",m==="lab");
+  $("#histPanel").classList.toggle("show",m==="riwayat");
+  if(m==="riwayat")renderHistory();
+}
+$("#tabs").addEventListener("click",e=>{const t=e.target.closest(".tab");if(t)setMode(t.dataset.mode);});
+$$(".chip[data-ex]").forEach(c=>c.addEventListener("click",()=>{setMode("auto");$("#q").value=c.dataset.ex;runSearch();}));
+
+async function runSearch(){
+  const v=$("#q").value.trim();
+  if(!v){toast("Ketik targetnya dulu, Bos.");$("#q").focus();return;}
+  const type=(mode==="auto"||mode==="foto"||mode==="riwayat"||mode==="breach"||mode==="iot"||mode==="lab")?detect(v):mode;
+  const go=$("#go");go.disabled=true;go.textContent="MEMINDAI…";
+  $("#searchbox").classList.add("scanning");
+  try{
+    if(type==="domain")await runDomain(v);
+    else if(type==="ip")await runIP(v);
+    else if(type==="username")await runUsername(v);
+    else if(type==="email")await runEmail(v);
+    else if(type==="telepon")runPhone(v);
+    else if(type==="dork")runDork(v);
+    else if(type==="url")runURL(v);
+    $("#results").scrollIntoView({behavior:"smooth",block:"start"});
+  }finally{go.disabled=false;go.textContent="PINDAI";$("#searchbox").classList.remove("scanning");}
+}
+$("#sform").addEventListener("submit",e=>{e.preventDefault();runSearch();});
+
+/* foto wiring */
+const drop=$("#drop"),fileInput=$("#file");
+drop.addEventListener("click",()=>fileInput.click());
+drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fileInput.click();}});
+["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over");}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over");}));
+drop.addEventListener("drop",e=>handlePhoto(e.dataTransfer.files[0]));
+fileInput.addEventListener("change",()=>handlePhoto(fileInput.files[0]));
+$$("[data-rev]").forEach(b=>b.addEventListener("click",()=>{
+  const u=$("#imgUrl").value.trim();
+  if(!/^https?:\/\//i.test(u)){toast("Tempel URL gambar publik dulu (diawali http/https).");return;}
+  const urls={lens:"https://lens.google.com/uploadbyurl?url="+encodeURIComponent(u),
+    yandex:"https://yandex.com/images/search?rpt=imageview&url="+encodeURIComponent(u),
+    tineye:"https://tineye.com/search?url="+encodeURIComponent(u)};
+  window.open(urls[b.dataset.rev],"_blank","noopener");
+}));
+
+/* tema + efek */
+$("#themeBtn").addEventListener("click",()=>{
+  const light=document.body.classList.toggle("light");
+  $("#themeBtn").textContent=light?"Mode Gelap":"Mode Terang";
+  try{localStorage.setItem("feosint_theme",light?"light":"dark");}catch(e){}
+});
+try{if(localStorage.getItem("feosint_theme")==="light"){document.body.classList.add("light");$("#themeBtn").textContent="Mode Gelap";}}catch(e){}
+let fxOn=true;
+$("#fxBtn").addEventListener("click",()=>{fxOn=!fxOn;$("#matrix").style.display=fxOn?"":"none";$("#fxBtn").textContent="Efek: "+(fxOn?"Nyala":"Mati");});
+
+/* hujan kode */
+(function(){
+  const cv=$("#matrix"),ctx=cv.getContext("2d");let cols,drops;
+  const glyphs="01<>/{}[]#$%&*+=;:アイウエオカキクケコ";
+  function size(){cv.width=innerWidth;cv.height=innerHeight;cols=Math.floor(cv.width/18);drops=Array.from({length:cols},()=>Math.random()*cv.height/18);}
+  size();addEventListener("resize",size);
+  let last=0;
+  (function loop(t){requestAnimationFrame(loop);if(!fxOn||t-last<66)return;last=t;
+    ctx.fillStyle="rgba(4,7,10,.14)";ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.font="15px monospace";
+    for(let i=0;i<cols;i++){ctx.fillStyle=Math.random()>.92?"#00e5ff":"#00ff9d";
+      ctx.fillText(glyphs[Math.floor(Math.random()*glyphs.length)],i*18,drops[i]*18);
+      if(drops[i]*18>cv.height&&Math.random()>.976)drops[i]=0;drops[i]++;}
+  })(0);
+})();
+
+/* animasi mengetik */
+(function(){
+  const lines=["fe-osint scan example.com","rdap example.com --json","dns example.com MX TXT NS","crt.sh %.example.com","username figuringexistence --all","ip 8.8.8.8 --geo --asn"];
+  const el=$("#typed");let li=0,ci=0,del=false;
+  (function tick(){
+    const s=lines[li];el.textContent=s.slice(0,ci);
+    if(!del){ci++;if(ci>s.length){del=true;return setTimeout(tick,1500);}}
+    else{ci--;if(ci===0){del=false;li=(li+1)%lines.length;}}
+    setTimeout(tick,del?26:58);
+  })();
+})();
+renderHistory();
+</script>
+<script>
+/* ===== Telepon (format saja) ===== */
+const ID_OPERATOR=[[/^08(11|12|13|21|22|23|52|53)/,"Telkomsel"],[/^08(14|15|16|55|56|57|58)/,"Indosat Ooredoo Hutchison"],[/^08(17|18|19|59|77|78)/,"XL Axiata"],[/^08(31|32|33|38)/,"Axis"],[/^08(95|96|97|98|99)/,"Tri (3)"],[/^08(81|82|83|84|85|86|87|88|89)/,"Smartfren"]];
+function runPhone(raw){
+  let digits=raw.replace(/\D/g,"");
+  let intl=digits;
+  if(digits.startsWith("0"))intl="62"+digits.slice(1);
+  const isID=intl.startsWith("62");
+  const local=isID?"0"+intl.slice(2):digits;
+  newReport("telepon","+"+intl);saveHistory("telepon","+"+intl);
+  const c=card("Analisis Nomor Telepon (format saja)",true);
+  let operator="—";
+  if(isID){const m=ID_OPERATOR.find(([re])=>re.test(local));operator=m?m[1]+" (perkiraan dari awalan awal; bisa berubah karena portabilitas nomor)":"Tidak dikenali dari daftar awalan umum";}
+  const validLen=intl.length>=9&&intl.length<=15;
+  const rows=[["Nomor (internasional)","+"+intl],["Kode negara",isID?"+62 (Indonesia)":"+"+intl.slice(0,Math.max(1,intl.length-9))+" (perkiraan)"],["Panjang digit",intl.length+(validLen?" — wajar":" — tidak wajar untuk nomor telepon")],["Operator awal",operator]];
+  const links=[["WhatsApp (wa.me)","https://wa.me/"+intl],["Telegram","https://t.me/+"+intl]];
+  c.set(kv(rows)+`<p class="muted" style="margin:10px 0">FE OSINT tidak mengetahui nama pemilik atau lokasi nomor ini — data itu bukan data publik. Tautan di bawah hanya membuka aplikasi chat dengan nomor tersebut:</p><div class="chips">${links.map(l=>`<a class="chip" style="text-decoration:none;display:inline-grid;place-items:center" href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join("")}</div>`,
+    rows.map(r=>r[0]+": "+r[1]).join("\n"));
+  addSection("Analisis Nomor Telepon",rows.map(r=>r[0]+": "+r[1]));
+}
+
+/* ===== Breach: Pwned Passwords k-anonymity + kekuatan ===== */
+async function sha1hex(text){
+  const buf=await crypto.subtle.digest("SHA-1",new TextEncoder().encode(text));
+  return[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
+}
+function pwStrength(pw){
+  let pool=0;const tips=[];
+  if(/[a-z]/.test(pw))pool+=26;else tips.push("tambah huruf kecil");
+  if(/[A-Z]/.test(pw))pool+=26;else tips.push("tambah huruf besar");
+  if(/\d/.test(pw))pool+=10;else tips.push("tambah angka");
+  if(/[^A-Za-z0-9]/.test(pw))pool+=33;else tips.push("tambah simbol");
+  if(pw.length<12)tips.push("panjangkan jadi minimal 12–16 karakter");
+  if(/(.)\1{2,}/.test(pw))tips.push("hindari karakter berulang");
+  if(/123|abc|qwerty|password|admin/i.test(pw))tips.push("hindari pola umum yang mudah ditebak");
+  const entropy=pool?Math.round(pw.length*Math.log2(pool)):0;
+  const label=entropy<36?"Lemah":entropy<60?"Sedang":entropy<90?"Kuat":"Sangat kuat";
+  return{entropy,label,tips};
+}
+$("#pwToggle").addEventListener("click",()=>{const i=$("#pwInput");i.type=i.type==="password"?"text":"password";$("#pwToggle").textContent=i.type==="password"?"Lihat":"Sembunyi";});
+$("#pwCheck").addEventListener("click",async()=>{
+  const pw=$("#pwInput").value;const out=$("#pwResult");
+  if(!pw){toast("Ketik kata sandinya dulu.");return;}
+  const s=pwStrength(pw);
+  out.innerHTML=`<p><span class="spin"></span>Mengecek dengan k-anonymity…</p>`;
+  try{
+    const hash=await sha1hex(pw);const prefix=hash.slice(0,5),suffix=hash.slice(5);
+    const r=await fetch("https://api.pwnedpasswords.com/range/"+prefix);
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const text=await r.text();
+    let count=0;
+    text.split("\n").forEach(line=>{const[h,c]=line.trim().split(":");if(h===suffix)count=parseInt(c,10)||0;});
+    out.innerHTML=(count>0
+      ?`<p class="err"><b>⚠ Kata sandi ini ditemukan ${count.toLocaleString("id-ID")} kali</b> di data kebocoran publik. Jangan pakai lagi — ganti di semua akun yang memakainya dan aktifkan 2FA.</p>`
+      :`<p class="ok"><b>✓ Tidak ditemukan</b> di database Pwned Passwords. Tetap pakai kata sandi unik per akun + 2FA.</p>`)
+      +`<p style="margin-top:8px">Kekuatan perkiraan: <b>${s.label}</b> (entropi ±${s.entropy} bit).${s.tips.length?" Saran: "+esc(s.tips.join(", "))+".":""}</p>`
+      +`<p class="muted">Yang dikirim ke server hanya 5 karakter pertama hash (${prefix}); kata sandi utuh tidak pernah meninggalkan perangkat ini dan tidak disimpan di riwayat.</p>`;
+  }catch(e){
+    out.innerHTML=`<p class="warn">Gagal mengecek (${esc(e.message)}). Kekuatan perkiraan: <b>${s.label}</b> (entropi ±${s.entropy} bit).${s.tips.length?" Saran: "+esc(s.tips.join(", "))+".":""}</p>`;
+  }
+});
+
+/* ===== IoT launcher ===== */
+$$("[data-iot]").forEach(b=>b.addEventListener("click",()=>{
+  const q=$("#iotQ").value.trim();
+  if(!q){toast("Ketik query-nya dulu, misalnya hostname:domainmu.com");return;}
+  const urls={shodan:"https://www.shodan.io/search?query="+encodeURIComponent(q),
+    censys:"https://search.censys.io/search?resource=hosts&q="+encodeURIComponent(q),
+    zoomeye:"https://www.zoomeye.org/searchResult?q="+encodeURIComponent(q)};
+  window.open(urls[b.dataset.iot],"_blank","noopener");
+}));
+
+/* ===== Lab: kartu edukasi ===== */
+const LAB=[
+ ["Scanning & Enumeration","Memetakan layanan yang terbuka pada sistem (port, versi, banner) untuk memahami permukaan serangan.","Tutup port tak perlu, firewall, sembunyikan banner versi, pantau aset sendiri.","https://portswigger.net/web-security","PortSwigger Academy"],
+ ["Vulnerability Assessment","Menilai kelemahan secara sistematis: konfigurasi, header, TLS, dan komponen usang.","Patch rutin, header keamanan, TLS modern, checklist di bawah.","https://owasp.org/www-project-web-security-testing-guide/","OWASP Testing Guide"],
+ ["SQL Injection","Input pengguna yang lolos ke query SQL bisa mengubah perintah database.","Prepared statement/parameterized query, validasi input, hak akses DB minimal.","https://portswigger.net/web-security/sql-injection","Lab SQLi PortSwigger"],
+ ["Cross-Site Scripting (XSS)","Skrip berbahaya yang tersimpan/terpantul lalu berjalan di browser korban.","Encode output, Content-Security-Policy, sanitasi HTML.","https://portswigger.net/web-security/cross-site-scripting","Lab XSS PortSwigger"],
+ ["Autentikasi & Sesi","Kelemahan login, reset kata sandi, dan token sesi membuka pengambilalihan akun.","2FA, rate-limit login, token sesi acak & HttpOnly, kata sandi kuat unik.","https://portswigger.net/web-security/authentication","Lab Auth PortSwigger"],
+ ["Keamanan Kata Sandi","Kata sandi lemah/bocor ditebak atau dipakai ulang di banyak akun (credential stuffing).","Password manager, unik per akun, cek tab Breach, 2FA.","https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html","OWASP Cheat Sheet"],
+ ["Social Engineering","Manipulasi manusia (phishing, pretexting) untuk mencuri akses — menyerang orang, bukan mesin.","Verifikasi pengirim, jangan klik tautan mendesak, laporkan phishing, edukasi tim.","https://www.cisa.gov/phishing","Panduan CISA"],
+ ["Sniffing & MITM","Penyadapan lalu lintas jaringan dan penyisipan di tengah koneksi yang tidak terenkripsi.","HTTPS di mana-mana, HSTS, hindari Wi-Fi publik tanpa VPN, sertifikat valid.","https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Protection_Cheat_Sheet.html","OWASP TLS Cheat Sheet"],
+ ["Latihan Praktik Legal","Belajar menyerang hanya di lab yang memang disediakan untuk itu.","PortSwigger Academy (gratis), TryHackMe, HackTheBox — semua dengan izin & scope jelas.","https://tryhackme.com/","TryHackMe"]
+];
+$("#labCards").innerHTML=LAB.map(([t,how,def,url,label])=>`<div class="plat"><b>${esc(t)}</b><p style="font-size:.88rem;margin-top:6px">${esc(how)}</p><p style="font-size:.88rem;margin-top:6px"><span class="ok">Bertahan:</span> ${esc(def)}</p><div class="row"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)} ↗</a></div></div>`).join("");
+
+/* ===== Lab: utilitas lokal ===== */
+$$("[data-enc]").forEach(b=>b.addEventListener("click",()=>{
+  const v=$("#encIn").value;const out=$("#encOut");let r="";
+  try{
+    switch(b.dataset.enc){
+      case"b64e":r=btoa(unescape(encodeURIComponent(v)));break;
+      case"b64d":r=decodeURIComponent(escape(atob(v.trim())));break;
+      case"urle":r=encodeURIComponent(v);break;
+      case"urld":r=decodeURIComponent(v);break;
+      case"hexe":r=[...new TextEncoder().encode(v)].map(x=>x.toString(16).padStart(2,"0")).join("");break;
+      case"hexd":r=new TextDecoder().decode(new Uint8Array(v.replace(/[^0-9a-fA-F]/g,"").match(/.{1,2}/g).map(x=>parseInt(x,16))));break;
+    }
+    out.textContent=r;
+  }catch(e){out.textContent="Tidak bisa diproses: format input tidak sesuai.";}
+}));
+$("#jwtBtn").addEventListener("click",()=>{
+  const v=$("#jwtIn").value.trim();const out=$("#jwtOut");
+  const parts=v.split(".");
+  if(parts.length!==3){out.textContent="Bukan format JWT (harus 3 bagian dipisah titik).";return;}
+  try{
+    const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/")))));
+    out.textContent="HEADER:\n"+JSON.stringify(dec(parts[0]),null,2)+"\n\nPAYLOAD:\n"+JSON.stringify(dec(parts[1]),null,2)+"\n\n(Tanda tangan TIDAK diverifikasi di sini.)";
+  }catch(e){out.textContent="JWT tidak bisa dibaca: "+e.message;}
+});
+$("#hashIdBtn").addEventListener("click",()=>{
+  const v=$("#hashIn").value.trim();const out=$("#hashOut");
+  const hex=/^[0-9a-fA-F]+$/.test(v);
+  const map={32:"MD5 (atau NTLM)",40:"SHA-1",56:"SHA-224",64:"SHA-256",96:"SHA-384",128:"SHA-512"};
+  out.textContent=hex&&map[v.length]?`Panjang ${v.length} hex → kemungkinan ${map[v.length]}.`:
+    (/^\$2[aby]\$/.test(v)?"Format bcrypt ($2a/$2b/$2y).":/^\$argon2/.test(v)?"Format Argon2.":"Tidak dikenali dari pola umum (periksa panjang & karakternya).");
+});
+$("#hashGenBtn").addEventListener("click",async()=>{
+  const v=$("#hashIn").value;if(!v){toast("Ketik teksnya dulu.");return;}
+  $("#hashOut").textContent="SHA-256: "+await sha256hex(v);
+});
+$("#cidrBtn").addEventListener("click",()=>{
+  const v=$("#cidrIn").value.trim();const out=$("#cidrOut");
+  const m=v.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/);
+  if(!m||+m[5]>32||[1,2,3,4].some(i=>+m[i]>255)){out.innerHTML='<p class="warn">Format harus seperti 192.168.1.10/24.</p>';return;}
+  const ip=((+m[1]<<24)|(+m[2]<<16)|(+m[3]<<8)|(+m[4]))>>>0;const p=+m[5];
+  const mask=p===0?0:(0xFFFFFFFF<<(32-p))>>>0;
+  const net=(ip&mask)>>>0,bcast=(net|(~mask>>>0))>>>0;
+  const fmt=n=>[24,16,8,0].map(s=>(n>>>s)&255).join(".");
+  const hosts=p>=31?(p===32?1:2):Math.pow(2,32-p)-2;
+  out.innerHTML=kv([["Network",fmt(net)+"/"+p],["Netmask",fmt(mask)],["Broadcast",fmt(bcast)],["Host pertama",p>=31?fmt(net):fmt(net+1)],["Host terakhir",p>=31?fmt(bcast):fmt(bcast-1)],["Jumlah host",hosts.toLocaleString("id-ID")]]);
+});
+
+/* CVSS 3.1 base score */
+const CVSS_FIELDS=[
+ ["AV","Attack Vector",[["N","Network",.85],["A","Adjacent",.62],["L","Local",.55],["P","Physical",.2]]],
+ ["AC","Attack Complexity",[["L","Low",.77],["H","High",.44]]],
+ ["PR","Privileges Required",[["N","None",.85],["L","Low",.62],["H","High",.27]]],
+ ["UI","User Interaction",[["N","None",.85],["R","Required",.62]]],
+ ["S","Scope",[["U","Unchanged",0],["C","Changed",1]]],
+ ["C","Confidentiality",[["N","None",0],["L","Low",.22],["H","High",.56]]],
+ ["I","Integrity",[["N","None",0],["L","Low",.22],["H","High",.56]]],
+ ["A","Availability",[["N","None",0],["L","Low",.22],["H","High",.56]]]
+];
+$("#cvssRow").innerHTML=CVSS_FIELDS.map(([k,label,opts])=>`<select id="cvss-${k}" aria-label="${label}">${opts.map(([v,t])=>`<option value="${v}">${k}: ${t}</option>`).join("")}</select>`).join("");
+function cvssCalc(){
+  const val={};CVSS_FIELDS.forEach(([k,,opts])=>{const sel=$("#cvss-"+k);val[k]=opts.find(o=>o[0]===sel.value)[2];val[k+"v"]=sel.value;});
+  let pr=val.PR;
+  if(val.Sv==="C")pr=val.PRv==="N"?.85:val.PRv==="L"?.68:.5;
+  const iss=1-((1-val.C)*(1-val.I)*(1-val.A));
+  const impact=val.Sv==="U"?6.42*iss:7.52*(iss-.029)-3.25*Math.pow(iss-.02,15);
+  const expl=8.22*val.AV*val.AC*pr*val.UI;
+  let score=0;
+  if(impact>0){const raw=val.Sv==="U"?Math.min(impact+expl,10):Math.min(1.08*(impact+expl),10);score=Math.ceil(raw*10)/10;}
+  const sev=score===0?"None":score<4?"Low":score<7?"Medium":score<9?"High":"Critical";
+  const vec="CVSS:3.1/"+CVSS_FIELDS.map(([k])=>k+":"+val[k+"v"]).join("/");
+  $("#cvssOut").textContent=`Base Score: ${score.toFixed(1)} (${sev}) · ${vec}`;
+}
+CVSS_FIELDS.forEach(([k])=>$("#cvss-"+k).addEventListener("change",cvssCalc));
+cvssCalc();
+</script>
+<script>
+/* ===== Versi + pemeriksa update otomatis ===== */
+const FE_VERSION="1.0.0", FE_UPDATED="2026-12-31";
+(function(){
+  const badge=document.getElementById("verBadge");if(badge)badge.textContent="v"+FE_VERSION;
+  const cmp=(a,b)=>{const pa=a.split(".").map(Number),pb=b.split(".").map(Number);for(let i=0;i<3;i++){if((pa[i]||0)!==(pb[i]||0))return(pa[i]||0)-(pb[i]||0);}return 0;};
+  fetch("version.json?t="+Date.now(),{cache:"no-store"})
+    .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
+    .then(v=>{
+      if(v&&v.version&&cmp(v.version,FE_VERSION)>0){
+        document.getElementById("updateText").textContent="Update FE OSINT v"+v.version+" tersedia"+(v.notes?": "+v.notes:"")+".";
+        document.getElementById("updateBar").style.display="block";
+      }
+    })
+    .catch(()=>{/* offline / file lokal: abaikan diam-diam */});
+  document.getElementById("updateReload").addEventListener("click",()=>location.reload());
+  document.getElementById("updateClose").addEventListener("click",()=>{document.getElementById("updateBar").style.display="none";});
+})();
+</script>
 </body>
 </html>
